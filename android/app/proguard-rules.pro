@@ -1,6 +1,6 @@
 # Add project specific ProGuard rules here.
 # By default, the flags in this file are appended to flags specified
-# in /usr/local/Cellar/android-sdk/24.3.3/tools/proguard/proguard-android.txt
+# in the SDK proguard-android-optimize.txt
 # You can edit the include path and order by changing the proguardFiles
 # directive in build.gradle.
 #
@@ -46,34 +46,19 @@
     @com.facebook.yoga.annotations.DoNotStrip *;
 }
 
-# Reanimated / Gesture Handler (also ship consumer rules; keep as belt-and-suspenders)
--keep class com.swmansion.reanimated.** { *; }
--keep class com.swmansion.gesturehandler.** { *; }
--keep class com.facebook.react.turbomodule.** { *; }
--keep class com.facebook.react.fabric.** { *; }
+# Reanimated, Gesture Handler, screens, svg, vector icons, Firebase, and Play services
+# ship their own consumer keep rules. Package-wide -keep rules here block R8 from
+# renaming most of the DEX and hold obfuscation near 50%.
 
-# react-native-screens
--keep class com.swmansion.rnscreens.** { *; }
-
-# react-native-svg / vector icons
--keep public class com.horcrux.svg.** { *; }
--keep class com.oblador.vectoricons.** { *; }
-
-# react-native-config
+# react-native-config reads BuildConfig fields by name
 -keep class com.lugg.RNCConfig.** { *; }
--keep class com.lugg.RNCConfigPackage { *; }
 
-# Google Sign-In / Play services
--keep class com.google.android.gms.** { *; }
--dontwarn com.google.android.gms.**
--keep class com.google.android.libraries.identity.** { *; }
+# libreact_devsupportjni.so resolves these by name when InspectorFlags loads,
+# including in release. R8 treats them as unused and strips them, which crashes
+# the process immediately after launch (ClassNotFoundException).
+-keep class com.facebook.react.devsupport.CxxInspectorPackagerConnection { *; }
+-keep class com.facebook.react.devsupport.CxxInspectorPackagerConnection$* { *; }
 
-# Firebase / Crashlytics — preserve line numbers for readable stacks
+# Crashlytics retrace needs file and line attributes
 -keepattributes SourceFile,LineNumberTable
--keep public class * extends java.lang.Exception
--keep class com.google.firebase.** { *; }
--dontwarn com.google.firebase.**
-
-# Fresco animated GIF/WebP (declared in app/build.gradle)
--keep class com.facebook.imagepipeline.animated.** { *; }
--keep class com.facebook.fresco.animation.** { *; }
+-renamesourcefileattribute SourceFile
