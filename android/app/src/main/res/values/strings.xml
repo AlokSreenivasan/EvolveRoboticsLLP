@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">Evolve</string>
+    <!--
+      react-native-config looks this up by name. The applicationId is
+      com.evolveroboticsindia.evolve, but BuildConfig lives in the namespace
+      package. Without this, release startup calls Resources.getString(0).
+    -->
+    <string name="build_config_package" translatable="false">com.evolve</string>
 </resources>

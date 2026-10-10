@@ -50,8 +50,11 @@
 # ship their own consumer keep rules. Package-wide -keep rules here block R8 from
 # renaming most of the DEX and hold obfuscation near 50%.
 
-# react-native-config reads BuildConfig fields by name
+# react-native-config reads BuildConfig fields by name.
+# R8 otherwise deletes com.evolve.BuildConfig after inlining, so release
+# builds lose env values and React Native logs "Could not find BuildConfig".
 -keep class com.lugg.RNCConfig.** { *; }
+-keep class com.evolve.BuildConfig { *; }
 
 # libreact_devsupportjni.so resolves these by name when InspectorFlags loads,
 # including in release. R8 treats them as unused and strips them, which crashes
