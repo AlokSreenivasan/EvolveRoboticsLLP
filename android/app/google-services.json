@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "477024087655-50622alo4u5e3cktcnu4km3fno6d4p8i.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.evolve",
+            "certificate_hash": "cec414b1eb37b20bb4bcdddd60ef564352bb589a"
+          }
+        },
+        {
           "client_id": "477024087655-de2us9fhg8h2alp5dorftmtaguufhj42.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
@@ -79,6 +87,14 @@
           "android_info": {
             "package_name": "com.evolveroboticsindia.evolve",
             "certificate_hash": "9ce028fb7a37ba539b068b43bf98e057dc530db9"
+          }
+        },
+        {
+          "client_id": "477024087655-734od1a6kh96ie4cpoibqnbtcrv5u3s6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.evolveroboticsindia.evolve",
+            "certificate_hash": "cec414b1eb37b20bb4bcdddd60ef564352bb589a"
           }
         },
         {

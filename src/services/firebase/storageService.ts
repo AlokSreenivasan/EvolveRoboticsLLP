@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import {
   deleteObject,
   getDownloadURL,
@@ -20,6 +21,7 @@ import {
 import { wrapFirebaseError } from '../../utils/firebase/errors';
 import { isFirebaseStorageUrl } from '../../utils/profile/isFirebaseStorageUrl';
 import { STORAGE_PATHS } from './constants';
+import { uploadPdfMultipart } from './uploadPdfMultipart';
 
 const firebaseStorage = getStorage();
 
@@ -78,10 +80,6 @@ function buildCourseThumbnailRef(
   );
 }
 
-function buildCourseSyllabusPdfRef(uid: string, courseId: string) {
-  return ref(firebaseStorage, STORAGE_PATHS.courseSyllabusPdf(uid, courseId));
-}
-
 function buildProjectImageRef(
   uid: string,
   projectId: string,
@@ -112,12 +110,24 @@ function buildExamImageRef(
   );
 }
 
-function buildResourceNotePdfRef(uid: string, noteId: string) {
-  return ref(firebaseStorage, STORAGE_PATHS.resourceNotePdf(uid, noteId));
-}
-
-function buildAssignmentPdfRef(uid: string, assignmentId: string) {
-  return ref(firebaseStorage, STORAGE_PATHS.assignmentPdf(uid, assignmentId));
+/**
+ * Android putFile uses a resumable upload session. When Storage closes that
+ * session, the SDK reports storage/unknown and "The server has terminated
+ * the upload session". A single multipart upload does not open that session.
+ */
+async function uploadPdfAndGetUrl(
+  objectPath: string,
+  localFileUri: string,
+): Promise<string> {
+  const reference = ref(firebaseStorage, objectPath);
+  if (Platform.OS === 'android') {
+    await uploadPdfMultipart(objectPath, localFileUri);
+  } else {
+    await putFile(reference, localFileUri, {
+      contentType: 'application/pdf',
+    });
+  }
+  return getDownloadURL(reference);
 }
 
 /**
@@ -230,12 +240,10 @@ export async function uploadResourceNotePdf(
     }
 
     const uid = await syncFirestoreAuthSession();
-
-    const reference = buildResourceNotePdfRef(uid, noteId.trim());
-    await putFile(reference, trimmedUri, {
-      contentType: 'application/pdf',
-    });
-    return getDownloadURL(reference);
+    return uploadPdfAndGetUrl(
+      STORAGE_PATHS.resourceNotePdf(uid, noteId.trim()),
+      trimmedUri,
+    );
   } catch (error) {
     throw wrapFirebaseError(
       error,
@@ -260,12 +268,10 @@ export async function uploadAssignmentPdf(
     }
 
     const uid = await syncFirestoreAuthSession();
-
-    const reference = buildAssignmentPdfRef(uid, assignmentId.trim());
-    await putFile(reference, trimmedUri, {
-      contentType: 'application/pdf',
-    });
-    return getDownloadURL(reference);
+    return uploadPdfAndGetUrl(
+      STORAGE_PATHS.assignmentPdf(uid, assignmentId.trim()),
+      trimmedUri,
+    );
   } catch (error) {
     throw wrapFirebaseError(
       error,
@@ -387,12 +393,10 @@ export async function uploadCourseSyllabusPdf(
     }
 
     const uid = await syncFirestoreAuthSession();
-
-    const reference = buildCourseSyllabusPdfRef(uid, courseId.trim());
-    await putFile(reference, trimmedUri, {
-      contentType: 'application/pdf',
-    });
-    return getDownloadURL(reference);
+    return uploadPdfAndGetUrl(
+      STORAGE_PATHS.courseSyllabusPdf(uid, courseId.trim()),
+      trimmedUri,
+    );
   } catch (error) {
     throw wrapFirebaseError(
       error,
