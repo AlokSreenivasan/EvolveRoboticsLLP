@@ -101,7 +101,7 @@ android {
         applicationId "com.evolveroboticsindia.evolve"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        versionCode 8
         versionName "1.0.0"
     }
     signingConfigs {
@@ -112,15 +112,18 @@ android {
             keyPassword 'android'
         }
         release {
-            if (!keystorePropertiesFile.exists()) {
+            def configuredStore = keystoreProperties['storeFile']?.toString()?.trim()
+            def configuredStoreFile = configuredStore ? file(configuredStore) : null
+            if (!keystorePropertiesFile.exists() || configuredStoreFile == null || !configuredStoreFile.exists()) {
                 throw new GradleException(
-                    "Missing android/keystore.properties. Copy keystore.properties.example and " +
-                    "point storeFile at your release keystore (see https://reactnative.dev/docs/signed-apk-android)."
+                    "Release signing requires android/keystore.properties and the Play upload keystore " +
+                    "(SHA1 1A:5A:57:61:F9:EC:D8:7C:76:61:E1:CE:D1:E6:C0:C9:CC:5E:C7:3D). " +
+                    "Refusing to sign with the debug keystore."
                 )
             }
             keyAlias keystoreProperties['keyAlias']
             keyPassword keystoreProperties['keyPassword']
-            storeFile file(keystoreProperties['storeFile'])
+            storeFile configuredStoreFile
             storePassword keystoreProperties['storePassword']
         }
     }
